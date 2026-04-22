@@ -18,6 +18,8 @@ ship = pygame.Rect(50, 250, 50, 50)
 
 bullets = []
 
+aliens = []
+
 WHITE = (255, 255, 255)
 RED = (255, 0, 0)
 
@@ -25,6 +27,10 @@ moving_up = False
 moving_down = False
 
 clock = pygame.time.Clock()
+
+for i in range(5):
+    alien = pygame.Rect(750, i * 100 + 50, 40, 40)
+    aliens.append(alien)
 
 while True:
     for event in pygame.event.get():
@@ -54,11 +60,35 @@ while True:
     for bullet in bullets:
         bullet.x += 10
 
+    for alien in aliens:
+        alien.x -= 2
+
+    for bullet in bullets[:]:
+        for alien in aliens[:]:
+            if bullet.colliderect(alien):
+                bullets.remove(bullet)
+                aliens.remove(alien)
+                break
+
+
+    for alien in aliens:
+        if ship.colliderect(alien):
+            print("Game Over")
+            sys.exit()
+
+
+    for alien in aliens:
+        if alien.x <= 0:
+            print("Game Over")
+            sys.exit()
+
     screen.fill((0, 0, 0))
     pygame.draw.rect(screen, WHITE, ship)
 
     for bullet in bullets:
         pygame.draw.rect(screen, RED, bullet)
+    for alien in aliens:
+        pygame.draw.rect(screen, (0, 255, 0), alien)
 
     pygame.display.flip()
     clock.tick(60)
